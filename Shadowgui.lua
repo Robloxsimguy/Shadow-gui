@@ -647,12 +647,14 @@ end)
 
 addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function(b)
 	b.Text = "..."
-	local iyUrl = table.concat({"https://", "https://githubusercontent.com", "/EdgeIY/infiniteyield/refs/heads/master/source"})
+	local iyUrl = string.format("https://%s/%s", "https://githubusercontent.com", "EdgeIY/infiniteyield/refs/heads/master/source")
 	local ok, err = pcall(function()
-		loadstring(game:HttpGet(iyUrl, true))()
+		local req = request or http_request or (syn and syn.request)
+		local src = req and req({Url = iyUrl, Method = "GET"}).Body or game:HttpGet(iyUrl, true)
+		loadstring(src)()
 	end)
 	if not ok then
-		warn("ShadowGui IY Load Error:", err)
+		warn("ShadowGui IY Error:", err)
 	end
 	b.Text = ok and "Loaded" or "Error"
 	task.wait(1.2)
