@@ -15,14 +15,17 @@ if existing then existing:Destroy() end
 local gui = Instance.new("ScreenGui")
 gui.Name = "ShadowGui"
 gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.DisplayOrder = 999
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Main Window (Compact Dark Matte Hub)
+-- Main Window (Positioned safely below Roblox top bar + ClipsDescendants enabled)
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 410, 0, 265)
-frame.Position = UDim2.new(0.5, -205, 0.28, 0)
+frame.Size = UDim2.new(0, 410, 0, 250)
+frame.Position = UDim2.new(0.5, -205, 0.5, -110)
 frame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
 frame.BorderSizePixel = 0
+frame.ClipsDescendants = true
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
@@ -33,18 +36,19 @@ stroke.Color = Color3.fromRGB(48, 48, 52)
 stroke.Thickness = 1
 stroke.Parent = frame
 
--- Top Header with Icon Badge (Like Screenshot)
+-- Top Header Bar
 local topBar = Instance.new("Frame")
 topBar.Size = UDim2.new(1, 0, 0, 38)
 topBar.BackgroundColor3 = Color3.fromRGB(15, 15, 17)
 topBar.BorderSizePixel = 0
+topBar.ZIndex = 5
 topBar.Parent = frame
-Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 6)
 
 local iconBox = Instance.new("Frame")
 iconBox.Size = UDim2.new(0, 26, 0, 26)
 iconBox.Position = UDim2.new(0, 8, 0.5, -13)
 iconBox.BackgroundColor3 = Color3.fromRGB(215, 195, 65)
+iconBox.ZIndex = 6
 iconBox.Parent = topBar
 Instance.new("UICorner", iconBox).CornerRadius = UDim.new(0, 4)
 
@@ -55,10 +59,11 @@ iconText.Text = "S"
 iconText.TextColor3 = Color3.fromRGB(15, 15, 17)
 iconText.Font = Enum.Font.GothamBlack
 iconText.TextSize = 15
+iconText.ZIndex = 7
 iconText.Parent = iconBox
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -110, 0, 16)
+title.Size = UDim2.new(1, -115, 0, 16)
 title.Position = UDim2.new(0, 42, 0, 5)
 title.BackgroundTransparency = 1
 title.Text = "ShadowGui"
@@ -66,79 +71,89 @@ title.TextColor3 = Color3.fromRGB(240, 240, 240)
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Font = Enum.Font.GothamBold
 title.TextSize = 12
+title.ZIndex = 6
 title.Parent = topBar
 
 local subTitle = Instance.new("TextLabel")
-subTitle.Size = UDim2.new(1, -110, 0, 13)
+subTitle.Size = UDim2.new(1, -115, 0, 13)
 subTitle.Position = UDim2.new(0, 42, 0, 20)
 subTitle.BackgroundTransparency = 1
-subTitle.Text = "Universal Hub  |  v3.0"
+subTitle.Text = "Universal Hub  |  v3.1"
 subTitle.TextColor3 = Color3.fromRGB(130, 130, 135)
 subTitle.TextXAlignment = Enum.TextXAlignment.Left
 subTitle.Font = Enum.Font.Gotham
 subTitle.TextSize = 10
+subTitle.ZIndex = 6
 subTitle.Parent = topBar
 
+-- Minimize (-) Button
 local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 22, 0, 22)
-minBtn.Position = UDim2.new(1, -50, 0.5, -11)
-minBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
+minBtn.Size = UDim2.new(0, 26, 0, 24)
+minBtn.Position = UDim2.new(1, -60, 0.5, -12)
+minBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
 minBtn.Text = "-"
 minBtn.TextColor3 = Color3.new(1, 1, 1)
 minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 14
+minBtn.TextSize = 16
+minBtn.ZIndex = 10
 minBtn.Parent = topBar
 Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
 
+-- Close (X) Button
 local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.new(0, 22, 0, 22)
-closeBtn.Position = UDim2.new(1, -25, 0.5, -11)
-closeBtn.BackgroundColor3 = Color3.fromRGB(175, 45, 45)
+closeBtn.Size = UDim2.new(0, 26, 0, 24)
+closeBtn.Position = UDim2.new(1, -30, 0.5, -12)
+closeBtn.BackgroundColor3 = Color3.fromRGB(190, 45, 45)
 closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.new(1, 1, 1)
 closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 11
+closeBtn.TextSize = 12
+closeBtn.ZIndex = 10
 closeBtn.Parent = topBar
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 
 local headerLine = Instance.new("Frame")
 headerLine.Size = UDim2.new(1, 0, 0, 1)
-headerLine.Position = UDim2.new(0, 0, 1, 0)
+headerLine.Position = UDim2.new(0, 0, 1, -1)
 headerLine.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
 headerLine.BorderSizePixel = 0
+headerLine.ZIndex = 6
 headerLine.Parent = topBar
 
--- Body & Left Sidebar
+-- Body & Left Sidebar (Clipped inside window)
 local body = Instance.new("Frame")
-body.Size = UDim2.new(1, 0, 1, -39)
-body.Position = UDim2.new(0, 0, 0, 39)
+body.Size = UDim2.new(1, 0, 1, -38)
+body.Position = UDim2.new(0, 0, 0, 38)
 body.BackgroundTransparency = 1
+body.ClipsDescendants = true
 body.Parent = frame
 
 local sidebar = Instance.new("Frame")
 sidebar.Size = UDim2.new(0, 92, 1, 0)
 sidebar.BackgroundColor3 = Color3.fromRGB(17, 17, 19)
 sidebar.BorderSizePixel = 0
+sidebar.ClipsDescendants = true
 sidebar.Parent = body
 
 local sideLine = Instance.new("Frame")
 sideLine.Size = UDim2.new(0, 1, 1, 0)
-sideLine.Position = UDim2.new(1, 0, 0, 0)
+sideLine.Position = UDim2.new(1, -1, 0, 0)
 sideLine.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
 sideLine.BorderSizePixel = 0
 sideLine.Parent = sidebar
 
 local sideLayout = Instance.new("UIListLayout")
-sideLayout.Padding = UDim.new(0, 3)
+sideLayout.Padding = UDim.new(0, 4)
 sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 sideLayout.Parent = sidebar
 
 Instance.new("UIPadding", sidebar).PaddingTop = UDim.new(0, 6)
 
 local contentArea = Instance.new("Frame")
-contentArea.Size = UDim2.new(1, -93, 1, 0)
-contentArea.Position = UDim2.new(0, 93, 0, 0)
+contentArea.Size = UDim2.new(1, -92, 1, 0)
+contentArea.Position = UDim2.new(0, 92, 0, 0)
 contentArea.BackgroundTransparency = 1
+contentArea.ClipsDescendants = true
 contentArea.Parent = body
 
 local tabs, pages = {}, {}
@@ -208,7 +223,7 @@ tabs["Main"].btn.BackgroundTransparency = 0
 tabs["Main"].btn.TextColor3 = Color3.new(1, 1, 1)
 tabs["Main"].bar.Visible = true
 mainPage.Visible = true
--- Yellow-Accented Info Banner (Matches Top Card in Screenshot)
+-- Yellow-Accented Info Banner
 local banner = Instance.new("Frame")
 banner.Size = UDim2.new(0.94, 0, 0, 44)
 banner.BackgroundColor3 = Color3.fromRGB(26, 25, 22)
@@ -225,7 +240,7 @@ local bTitle = Instance.new("TextLabel")
 bTitle.Size = UDim2.new(1, -16, 0, 16)
 bTitle.Position = UDim2.new(0, 8, 0, 5)
 bTitle.BackgroundTransparency = 1
-bTitle.Text = "SHADOWGUI v3.0 ACTIVE"
+bTitle.Text = "SHADOWGUI v3.1 ACTIVE"
 bTitle.TextColor3 = Color3.fromRGB(230, 210, 75)
 bTitle.TextXAlignment = Enum.TextXAlignment.Left
 bTitle.Font = Enum.Font.GothamBold
@@ -236,14 +251,14 @@ local bDesc = Instance.new("TextLabel")
 bDesc.Size = UDim2.new(1, -16, 0, 18)
 bDesc.Position = UDim2.new(0, 8, 0, 21)
 bDesc.BackgroundTransparency = 1
-bDesc.Text = "All toggles are mobile & PC ready. Select a tab on the left."
+bDesc.Text = "Drag top bar to move. Tap - to minimize or X to close."
 bDesc.TextColor3 = Color3.fromRGB(170, 170, 175)
 bDesc.TextXAlignment = Enum.TextXAlignment.Left
 bDesc.Font = Enum.Font.Gotham
 bDesc.TextSize = 9
 bDesc.Parent = banner
 
--- Card Builders with Square OFF/ON Checkbox Switch (Like Screenshot)
+-- Card Builders
 local function createCard(parent, titleText, descText)
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(0.94, 0, 0, 48)
@@ -406,7 +421,7 @@ RunService.Stepped:Connect(function()
 		end
 	end
 end)
--- PLAYER TAB (Speed, Waypoints, Live Player TP + Spectate)
+-- PLAYER TAB
 local walkSpeed = 16
 local speedCard, speedDesc = createCard(playerPage, "WalkSpeed", "Current WalkSpeed: 16")
 local sMinus = Instance.new("TextButton")
@@ -516,7 +531,7 @@ refreshPlayers()
 Players.PlayerAdded:Connect(refreshPlayers)
 Players.PlayerRemoving:Connect(function() task.wait(0.1) refreshPlayers() end)
 
--- VISUALS TAB (ESP, Fullbright, Wide FOV)
+-- VISUALS TAB
 local espOn = false
 local highlights = {}
 
@@ -556,7 +571,7 @@ addCheckboxCard(visualPage, "Wide FOV (105)", "Expand camera field of view", fun
 	workspace.CurrentCamera.FieldOfView = on and 105 or 70
 end)
 
--- MISC TAB (Anti-AFK, Spin/Fling, Rejoin, Server Hop)
+-- MISC TAB
 local antiAfk = false
 player.Idled:Connect(function()
 	if antiAfk then
@@ -589,12 +604,12 @@ addButtonCard(miscPage, "Server Hop", "Join a different public server", "Hop", f
 	TeleportService:Teleport(game.PlaceId, player)
 end)
 
--- Minimize & Close
+-- Working Minimize (-) and Close (X) Buttons
 local minimized = false
 minBtn.MouseButton1Click:Connect(function()
 	minimized = not minimized
 	body.Visible = not minimized
-	frame.Size = minimized and UDim2.new(0, 410, 0, 38) or UDim2.new(0, 410, 0, 265)
+	frame.Size = minimized and UDim2.new(0, 410, 0, 38) or UDim2.new(0, 410, 0, 250)
 	minBtn.Text = minimized and "+" or "-"
 end)
 
