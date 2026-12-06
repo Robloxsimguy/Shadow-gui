@@ -647,9 +647,19 @@ end)
 
 addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function(b)
 	b.Text = "..."
+	local host = "https://" .. "https://githubusercontent.com"
+	local url1 = host .. "EdgeIY/infiniteyield/refs/heads/master/source"
+	local url2 = host .. "EdgeIY/infiniteyield/master/source"
 	local ok = pcall(function()
-		loadstring(game:HttpGet("https://githubusercontent.com", true))()
+		local code = game:HttpGet(url1, true)
+		loadstring(code)()
 	end)
+	if not ok then
+		ok = pcall(function()
+			local code = game:HttpGet(url2, true)
+			loadstring(code)()
+		end)
+	end
 	b.Text = ok and "Loaded" or "Error"
 	task.wait(1.2)
 	b.Text = "Load"
