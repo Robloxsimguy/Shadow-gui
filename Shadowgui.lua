@@ -248,8 +248,40 @@ end
 
 -- Movement Features
 local spd, jmp = 16, 50
-local flying, noclip, infJump, airWalk, spiderClimb = false, false, false, false, false
+local flying, noclip, infJump, airWalk, spiderClimb, shiftLockActive = false, false, false, false, false, false
 local flyBV, flyBG, airPart
+
+local slBtn = Instance.new("TextButton")
+slBtn.Size = UDim2.new(0, 44, 0, 44)
+slBtn.Position = UDim2.new(1, -66, 0.5, 30)
+slBtn.BackgroundColor3 = Color3.fromRGB(12, 14, 20)
+slBtn.Text = "SL"
+slBtn.TextColor3 = Color3.fromRGB(160, 175, 195)
+slBtn.Font = Enum.Font.GothamBlack
+slBtn.TextSize = 15
+slBtn.Visible = false
+slBtn.Active = true
+slBtn.Parent = gui
+Instance.new("UICorner", slBtn).CornerRadius = UDim.new(1, 0)
+local slStroke = Instance.new("UIStroke", slBtn)
+slStroke.Color = Color3.fromRGB(160, 175, 195)
+slStroke.Thickness = 1.8
+makeDraggable(slBtn, slBtn)
+
+local function setShiftLock(state)
+	shiftLockActive = state
+	slBtn.TextColor3 = state and Color3.fromRGB(0, 225, 255) or Color3.fromRGB(160, 175, 195)
+	slStroke.Color = state and Color3.fromRGB(0, 225, 255) or Color3.fromRGB(160, 175, 195)
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if h then
+		h.AutoRotate = not state
+		h.CameraOffset = state and Vector3.new(1.75, 0, 0) or Vector3.zero
+	end
+end
+
+slBtn.MouseButton1Click:Connect(function()
+	setShiftLock(not shiftLockActive)
+end)
 
 local spdDesc = addBtn(movePage, "Speed Boost (+20)", "Current WalkSpeed: 16", "+20", function(_, desc)
 	spd = spd + 20; desc.Text = "Current WalkSpeed: " .. spd
@@ -269,6 +301,12 @@ addBtn(movePage, "Reset Speed & Jump", "Restore default WalkSpeed & JumpPower", 
 	jmpDesc.Text = "Current JumpPower: 50"
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if h then h.WalkSpeed = 16; h.UseJumpPower = true; h.JumpPower = 50 end
+end)
+
+addToggle(movePage, "Force Shift-Lock", "Shows mobile/PC Shift-Lock button on screen", function(on)
+	player.DevEnableMouseLock = on
+	slBtn.Visible = on
+	if not on then setShiftLock(false) end
 end)
 
 addToggle(movePage, "Camera Fly", "Steer smoothly in camera direction", function(on)
@@ -304,10 +342,6 @@ addToggle(movePage, "Spider / Wall Climb", "Walk straight up vertical walls", fu
 addToggle(movePage, "Noclip", "Pass through walls and obstacles", function(on) noclip = on end)
 addToggle(movePage, "Infinite Jump", "Jump endlessly in mid-air", function(on) infJump = on end)
 
-addToggle(movePage, "Force Shift-Lock", "Enable Shift-Lock in games that block it", function(on)
-	player.DevEnableMouseLock = on
-end)
-
 addToggle(movePage, "Low Gravity (Moon)", "Float higher when jumping", function(on)
 	workspace.Gravity = on and 45 or 196.2
 end)
@@ -324,6 +358,13 @@ RunService.Stepped:Connect(function()
 	local r = char and char:FindFirstChild("HumanoidRootPart")
 	local h = char and char:FindFirstChildOfClass("Humanoid")
 
+	if shiftLockActive and r and h and not flying then
+		local camLook = workspace.CurrentCamera.CFrame.LookVector
+		local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
+		if flatLook.Magnitude > 0.01 then
+			r.CFrame = CFrame.new(r.Position, r.Position + flatLook)
+		end
+	end
 	if noclip and char then
 		for _, p in ipairs(char:GetDescendants()) do
 			if p:IsA("BasePart") then p.CanCollide = false end
@@ -524,7 +565,6 @@ end)
 addToggle(visPage, "Wide FOV (110)", "Expand camera field of view", function(on)
 	workspace.CurrentCamera.FieldOfView = on and 110 or 70
 end)
-
 -- Extras Tab (Dropkick Fling, Anti-Fling, Hitbox Expander, Infinite Yield)
 local afk, spinBAV, dropkickOn, antiFlingOn, hitboxOn = false, nil, false, false, false
 local dkConn, dkTrack
@@ -595,47 +635,53 @@ addToggle(funPage, "Dropkick Fling", "Jump/walk into players to dropkick fling",
 end)
 
 addToggle(funPage, "Fling Spin", "Spin rapidly to launch players", function(on)
-local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-if on and r then
-spinBAV = Instance.new("BodyAngularVelocity", r)
-spinBAV.AngularVelocity = Vector3.new(0, 99999, 0)
-spinBAV.MaxTorque = Vector3.new(0, math.huge, 0)
-else
-if spinBAV then spinBAV:Destroy() end
-end
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if on and r then
+		spinBAV = Instance.new("BodyAngularVelocity", r)
+		spinBAV.AngularVelocity = Vector3.new(0, 99999, 0)
+		spinBAV.MaxTorque = Vector3.new(0, math.huge, 0)
+	else
+		if spinBAV then spinBAV:Destroy() end
+	end
 end)
+
 addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function()
-loadstring(game:HttpGet("githubusercontent.com"))()
+	loadstring(game:HttpGet("https://githubusercontent.com"))()
 end)
+
 addBtn(funPage, "Sit Character", "Force your character to sit", "Sit", function()
-local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-if h then h.Sit = true end
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if h then h.Sit = true end
 end)
+
 addBtn(funPage, "Rejoin Server", "Reconnect to this exact server", "Rejoin", function()
-TPService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+	TPService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
 end)
+
 addBtn(funPage, "Server Hop", "Switch to a different server", "Hop", function()
-TPService:Teleport(game.PlaceId, player)
+	TPService:Teleport(game.PlaceId, player)
 end)
+
 -- Minimize to Floating Pill & Close
 minBtn.MouseButton1Click:Connect(function()
-frame.Visible = false
-openPill.Visible = true
+	frame.Visible = false
+	openPill.Visible = true
 end)
 openPill.MouseButton1Click:Connect(function()
-openPill.Visible = false
-frame.Visible = true
+	openPill.Visible = false
+	frame.Visible = true
 end)
 closeBtn.MouseButton1Click:Connect(function()
-flying, noclip, dropkickOn, antiFlingOn, hitboxOn, airWalk, spiderClimb, tagsOn, tracersOn = false, false, false, false, false, false, false, false, false
-if dkConn then dkConn:Disconnect() end
-if dkTrack then dkTrack:Stop() end
-if airPart then airPart:Destroy() end
-workspace.Gravity = 196.2
-for _, h in pairs(hls) do if h then h:Destroy() end end
-for _, bb in pairs(tags) do if bb then bb:Destroy() end end
-for _, ln in pairs(tracers) do if ln then ln:Destroy() end end
-if flyBV then flyBV:Destroy() end; if flyBG then flyBG:Destroy() end
-if spinBAV then spinBAV:Destroy() end
-gui:Destroy()
+	setShiftLock(false)
+	flying, noclip, dropkickOn, antiFlingOn, hitboxOn, airWalk, spiderClimb, tagsOn, tracersOn = false, false, false, false, false, false, false, false, false
+	if dkConn then dkConn:Disconnect() end
+	if dkTrack then dkTrack:Stop() end
+	if airPart then airPart:Destroy() end
+	workspace.Gravity = 196.2
+	for _, h in pairs(hls) do if h then h:Destroy() end end
+	for _, bb in pairs(tags) do if bb then bb:Destroy() end end
+	for _, ln in pairs(tracers) do if ln then ln:Destroy() end end
+	if flyBV then flyBV:Destroy() end; if flyBG then flyBG:Destroy() end
+	if spinBAV then spinBAV:Destroy() end
+	gui:Destroy()
 end)
