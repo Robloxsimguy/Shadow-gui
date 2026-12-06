@@ -2,11 +2,13 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser = game:GetService("VirtualUser")
 
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 
--- Remove existing GUI if re-executed
+-- Remove old GUI if re-executed
 local existing = player:WaitForChild("PlayerGui"):FindFirstChild("ShadowGui")
 if existing then existing:Destroy() end
 
@@ -15,131 +17,152 @@ gui.Name = "ShadowGui"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Main Window (Sleek Dark Charcoal Theme)
+-- Main Window (Compact Dark Matte Hub)
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 420, 0, 275)
-frame.Position = UDim2.new(0.5, -210, 0.3, 0)
-frame.BackgroundColor3 = Color3.fromRGB(22, 22, 24)
+frame.Size = UDim2.new(0, 410, 0, 265)
+frame.Position = UDim2.new(0.5, -205, 0.28, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
 frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
-Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
 
 local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(50, 50, 55)
+stroke.Color = Color3.fromRGB(48, 48, 52)
 stroke.Thickness = 1
 stroke.Parent = frame
 
--- Top Header Bar
+-- Top Header with Icon Badge (Like Screenshot)
 local topBar = Instance.new("Frame")
-topBar.Size = UDim2.new(1, 0, 0, 34)
-topBar.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
+topBar.Size = UDim2.new(1, 0, 0, 38)
+topBar.BackgroundColor3 = Color3.fromRGB(15, 15, 17)
 topBar.BorderSizePixel = 0
 topBar.Parent = frame
-Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 6)
 
-local headerFix = Instance.new("Frame")
-headerFix.Size = UDim2.new(1, 0, 0, 8)
-headerFix.Position = UDim2.new(0, 0, 1, -8)
-headerFix.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
-headerFix.BorderSizePixel = 0
-headerFix.Parent = topBar
+local iconBox = Instance.new("Frame")
+iconBox.Size = UDim2.new(0, 26, 0, 26)
+iconBox.Position = UDim2.new(0, 8, 0.5, -13)
+iconBox.BackgroundColor3 = Color3.fromRGB(215, 195, 65)
+iconBox.Parent = topBar
+Instance.new("UICorner", iconBox).CornerRadius = UDim.new(0, 4)
+
+local iconText = Instance.new("TextLabel")
+iconText.Size = UDim2.new(1, 0, 1, 0)
+iconText.BackgroundTransparency = 1
+iconText.Text = "S"
+iconText.TextColor3 = Color3.fromRGB(15, 15, 17)
+iconText.Font = Enum.Font.GothamBlack
+iconText.TextSize = 15
+iconText.Parent = iconBox
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -80, 1, 0)
-title.Position = UDim2.new(0, 12, 0, 0)
+title.Size = UDim2.new(1, -110, 0, 16)
+title.Position = UDim2.new(0, 42, 0, 5)
 title.BackgroundTransparency = 1
-title.Text = "ShadowGui  <font color='#888888'>|  v2.0</font>"
-title.RichText = true
+title.Text = "ShadowGui"
 title.TextColor3 = Color3.fromRGB(240, 240, 240)
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Font = Enum.Font.GothamBold
-title.TextSize = 13
+title.TextSize = 12
 title.Parent = topBar
 
+local subTitle = Instance.new("TextLabel")
+subTitle.Size = UDim2.new(1, -110, 0, 13)
+subTitle.Position = UDim2.new(0, 42, 0, 20)
+subTitle.BackgroundTransparency = 1
+subTitle.Text = "Universal Hub  |  v3.0"
+subTitle.TextColor3 = Color3.fromRGB(130, 130, 135)
+subTitle.TextXAlignment = Enum.TextXAlignment.Left
+subTitle.Font = Enum.Font.Gotham
+subTitle.TextSize = 10
+subTitle.Parent = topBar
+
 local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 24, 0, 24)
-minBtn.Position = UDim2.new(1, -54, 0, 5)
-minBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+minBtn.Size = UDim2.new(0, 22, 0, 22)
+minBtn.Position = UDim2.new(1, -50, 0.5, -11)
+minBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
 minBtn.Text = "-"
 minBtn.TextColor3 = Color3.new(1, 1, 1)
 minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 14
 minBtn.Parent = topBar
-Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
 
 local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.new(0, 24, 0, 24)
-closeBtn.Position = UDim2.new(1, -27, 0, 5)
-closeBtn.BackgroundColor3 = Color3.fromRGB(185, 45, 45)
+closeBtn.Size = UDim2.new(0, 22, 0, 22)
+closeBtn.Position = UDim2.new(1, -25, 0.5, -11)
+closeBtn.BackgroundColor3 = Color3.fromRGB(175, 45, 45)
 closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.new(1, 1, 1)
 closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 12
+closeBtn.TextSize = 11
 closeBtn.Parent = topBar
-Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 
--- Body Container
+local headerLine = Instance.new("Frame")
+headerLine.Size = UDim2.new(1, 0, 0, 1)
+headerLine.Position = UDim2.new(0, 0, 1, 0)
+headerLine.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
+headerLine.BorderSizePixel = 0
+headerLine.Parent = topBar
+
+-- Body & Left Sidebar
 local body = Instance.new("Frame")
-body.Size = UDim2.new(1, 0, 1, -34)
-body.Position = UDim2.new(0, 0, 0, 34)
+body.Size = UDim2.new(1, 0, 1, -39)
+body.Position = UDim2.new(0, 0, 0, 39)
 body.BackgroundTransparency = 1
 body.Parent = frame
 
--- Left Sidebar
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0, 105, 1, 0)
-sidebar.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+sidebar.Size = UDim2.new(0, 92, 1, 0)
+sidebar.BackgroundColor3 = Color3.fromRGB(17, 17, 19)
 sidebar.BorderSizePixel = 0
 sidebar.Parent = body
 
-local sideDivider = Instance.new("Frame")
-sideDivider.Size = UDim2.new(0, 1, 1, 0)
-sideDivider.Position = UDim2.new(1, 0, 0, 0)
-sideDivider.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
-sideDivider.BorderSizePixel = 0
-sideDivider.Parent = sidebar
+local sideLine = Instance.new("Frame")
+sideLine.Size = UDim2.new(0, 1, 1, 0)
+sideLine.Position = UDim2.new(1, 0, 0, 0)
+sideLine.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
+sideLine.BorderSizePixel = 0
+sideLine.Parent = sidebar
 
 local sideLayout = Instance.new("UIListLayout")
-sideLayout.Padding = UDim.new(0, 4)
+sideLayout.Padding = UDim.new(0, 3)
 sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 sideLayout.Parent = sidebar
 
-local sidePad = Instance.new("UIPadding")
-sidePad.PaddingTop = UDim.new(0, 8)
-sidePad.Parent = sidebar
+Instance.new("UIPadding", sidebar).PaddingTop = UDim.new(0, 6)
 
--- Right Content Area
 local contentArea = Instance.new("Frame")
-contentArea.Size = UDim2.new(1, -106, 1, 0)
-contentArea.Position = UDim2.new(0, 106, 0, 0)
+contentArea.Size = UDim2.new(1, -93, 1, 0)
+contentArea.Position = UDim2.new(0, 93, 0, 0)
 contentArea.BackgroundTransparency = 1
 contentArea.Parent = body
 
-local tabs = {}
-local pages = {}
+local tabs, pages = {}, {}
 
 local function createTab(name)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(0.88, 0, 0, 28)
+	btn.Size = UDim2.new(0.88, 0, 0, 26)
 	btn.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
 	btn.BackgroundTransparency = 1
 	btn.Text = "  " .. name
-	btn.TextColor3 = Color3.fromRGB(160, 160, 165)
+	btn.TextColor3 = Color3.fromRGB(150, 150, 155)
 	btn.TextXAlignment = Enum.TextXAlignment.Left
 	btn.Font = Enum.Font.GothamBold
-	btn.TextSize = 12
+	btn.TextSize = 11
 	btn.Parent = sidebar
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
 
-	local indicator = Instance.new("Frame")
-	indicator.Size = UDim2.new(0, 3, 0.65, 0)
-	indicator.Position = UDim2.new(0, 0, 0.175, 0)
-	indicator.BackgroundColor3 = Color3.fromRGB(215, 195, 75)
-	indicator.BorderSizePixel = 0
-	indicator.Visible = false
-	indicator.Parent = btn
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.new(0, 2, 0.6, 0)
+	bar.Position = UDim2.new(0, 0, 0.2, 0)
+	bar.BackgroundColor3 = Color3.fromRGB(215, 195, 65)
+	bar.BorderSizePixel = 0
+	bar.Visible = false
+	bar.Parent = btn
 
 	local page = Instance.new("ScrollingFrame")
 	page.Size = UDim2.new(1, 0, 1, 0)
@@ -157,200 +180,172 @@ local function createTab(name)
 	layout.Parent = page
 
 	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingTop = UDim.new(0, 7)
+	pad.PaddingBottom = UDim.new(0, 7)
 	pad.Parent = page
 
-	tabs[name] = {btn = btn, ind = indicator}
+	tabs[name] = {btn = btn, bar = bar}
 	pages[name] = page
 
 	btn.MouseButton1Click:Connect(function()
-		for tName, data in pairs(tabs) do
-			local active = (tName == name)
-			data.btn.BackgroundTransparency = active and 0 or 1
-			data.btn.TextColor3 = active and Color3.new(1, 1, 1) or Color3.fromRGB(160, 160, 165)
-			data.ind.Visible = active
-			pages[tName].Visible = active
+		for tName, d in pairs(tabs) do
+			local on = (tName == name)
+			d.btn.BackgroundTransparency = on and 0 or 1
+			d.btn.TextColor3 = on and Color3.new(1, 1, 1) or Color3.fromRGB(150, 150, 155)
+			d.bar.Visible = on
+			pages[tName].Visible = on
 		end
 	end)
-
 	return page
 end
 
-local movePage = createTab("Movement")
-local tpPage = createTab("Teleport")
+local mainPage = createTab("Main")
+local playerPage = createTab("Player")
 local visualPage = createTab("Visuals")
+local miscPage = createTab("Misc")
 
-tabs["Movement"].btn.BackgroundTransparency = 0
-tabs["Movement"].btn.TextColor3 = Color3.new(1, 1, 1)
-tabs["Movement"].ind.Visible = true
-movePage.Visible = true
-local function createCard(parent, titleText, descText, height)
+tabs["Main"].btn.BackgroundTransparency = 0
+tabs["Main"].btn.TextColor3 = Color3.new(1, 1, 1)
+tabs["Main"].bar.Visible = true
+mainPage.Visible = true
+-- Yellow-Accented Info Banner (Matches Top Card in Screenshot)
+local banner = Instance.new("Frame")
+banner.Size = UDim2.new(0.94, 0, 0, 44)
+banner.BackgroundColor3 = Color3.fromRGB(26, 25, 22)
+banner.BorderSizePixel = 0
+banner.Parent = mainPage
+Instance.new("UICorner", banner).CornerRadius = UDim.new(0, 5)
+
+local bStroke = Instance.new("UIStroke")
+bStroke.Color = Color3.fromRGB(185, 165, 50)
+bStroke.Thickness = 1
+bStroke.Parent = banner
+
+local bTitle = Instance.new("TextLabel")
+bTitle.Size = UDim2.new(1, -16, 0, 16)
+bTitle.Position = UDim2.new(0, 8, 0, 5)
+bTitle.BackgroundTransparency = 1
+bTitle.Text = "SHADOWGUI v3.0 ACTIVE"
+bTitle.TextColor3 = Color3.fromRGB(230, 210, 75)
+bTitle.TextXAlignment = Enum.TextXAlignment.Left
+bTitle.Font = Enum.Font.GothamBold
+bTitle.TextSize = 11
+bTitle.Parent = banner
+
+local bDesc = Instance.new("TextLabel")
+bDesc.Size = UDim2.new(1, -16, 0, 18)
+bDesc.Position = UDim2.new(0, 8, 0, 21)
+bDesc.BackgroundTransparency = 1
+bDesc.Text = "All toggles are mobile & PC ready. Select a tab on the left."
+bDesc.TextColor3 = Color3.fromRGB(170, 170, 175)
+bDesc.TextXAlignment = Enum.TextXAlignment.Left
+bDesc.Font = Enum.Font.Gotham
+bDesc.TextSize = 9
+bDesc.Parent = banner
+
+-- Card Builders with Square OFF/ON Checkbox Switch (Like Screenshot)
+local function createCard(parent, titleText, descText)
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(0.94, 0, 0, height or 48)
-	card.BackgroundColor3 = Color3.fromRGB(28, 28, 31)
+	card.Size = UDim2.new(0.94, 0, 0, 48)
+	card.BackgroundColor3 = Color3.fromRGB(26, 26, 29)
 	card.BorderSizePixel = 0
 	card.Parent = parent
-	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 6)
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 5)
 
 	local cStroke = Instance.new("UIStroke")
-	cStroke.Color = Color3.fromRGB(45, 45, 50)
+	cStroke.Color = Color3.fromRGB(44, 44, 48)
 	cStroke.Thickness = 1
 	cStroke.Parent = card
 
-	local tLabel = Instance.new("TextLabel")
-	tLabel.Size = UDim2.new(1, -85, 0, 18)
-	tLabel.Position = UDim2.new(0, 10, 0, 6)
-	tLabel.BackgroundTransparency = 1
-	tLabel.Text = titleText
-	tLabel.TextColor3 = Color3.fromRGB(240, 240, 240)
-	tLabel.TextXAlignment = Enum.TextXAlignment.Left
-	tLabel.Font = Enum.Font.GothamBold
-	tLabel.TextSize = 12
-	tLabel.Parent = card
+	local tLbl = Instance.new("TextLabel")
+	tLbl.Size = UDim2.new(1, -75, 0, 16)
+	tLbl.Position = UDim2.new(0, 9, 0, 6)
+	tLbl.BackgroundTransparency = 1
+	tLbl.Text = titleText
+	tLbl.TextColor3 = Color3.fromRGB(235, 235, 235)
+	tLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tLbl.Font = Enum.Font.GothamBold
+	tLbl.TextSize = 11
+	tLbl.Parent = card
 
-	local dLabel = Instance.new("TextLabel")
-	dLabel.Size = UDim2.new(1, -85, 0, 16)
-	dLabel.Position = UDim2.new(0, 10, 0, 24)
-	dLabel.BackgroundTransparency = 1
-	dLabel.Text = descText
-	dLabel.TextColor3 = Color3.fromRGB(145, 145, 150)
-	dLabel.TextXAlignment = Enum.TextXAlignment.Left
-	dLabel.Font = Enum.Font.Gotham
-	dLabel.TextSize = 10
-	dLabel.Parent = card
+	local dLbl = Instance.new("TextLabel")
+	dLbl.Size = UDim2.new(1, -75, 0, 18)
+	dLbl.Position = UDim2.new(0, 9, 0, 23)
+	dLbl.BackgroundTransparency = 1
+	dLbl.Text = descText
+	dLbl.TextColor3 = Color3.fromRGB(140, 140, 145)
+	dLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dLbl.Font = Enum.Font.Gotham
+	dLbl.TextSize = 9
+	dLbl.Parent = card
 
-	return card, tLabel, dLabel
+	return card, dLbl
 end
 
-local function addToggleCard(parent, titleText, descText, callback)
-	local card = createCard(parent, titleText, descText, 48)
+local function addCheckboxCard(parent, titleText, descText, callback)
+	local card = createCard(parent, titleText, descText)
 	local state = false
 
-	local switchBg = Instance.new("TextButton")
-	switchBg.Size = UDim2.new(0, 44, 0, 22)
-	switchBg.Position = UDim2.new(1, -54, 0.5, -11)
-	switchBg.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
-	switchBg.Text = ""
-	switchBg.Parent = card
-	Instance.new("UICorner", switchBg).CornerRadius = UDim.new(1, 0)
+	local holder = Instance.new("TextButton")
+	holder.Size = UDim2.new(0, 54, 0, 22)
+	holder.Position = UDim2.new(1, -62, 0.5, -11)
+	holder.BackgroundTransparency = 1
+	holder.Text = ""
+	holder.Parent = card
 
-	local knob = Instance.new("Frame")
-	knob.Size = UDim2.new(0, 16, 0, 16)
-	knob.Position = UDim2.new(0, 3, 0.5, -8)
-	knob.BackgroundColor3 = Color3.fromRGB(190, 190, 195)
-	knob.BorderSizePixel = 0
-	knob.Parent = switchBg
-	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.new(0, 18, 0, 18)
+	box.Position = UDim2.new(0, 0, 0.5, -9)
+	box.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+	box.Parent = holder
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 
-	switchBg.MouseButton1Click:Connect(function()
+	local boxStroke = Instance.new("UIStroke")
+	boxStroke.Color = Color3.fromRGB(70, 70, 75)
+	boxStroke.Thickness = 1
+	boxStroke.Parent = box
+
+	local statusTxt = Instance.new("TextLabel")
+	statusTxt.Size = UDim2.new(0, 30, 1, 0)
+	statusTxt.Position = UDim2.new(0, 23, 0, 0)
+	statusTxt.BackgroundTransparency = 1
+	statusTxt.Text = "Off"
+	statusTxt.TextColor3 = Color3.fromRGB(150, 150, 155)
+	statusTxt.TextXAlignment = Enum.TextXAlignment.Left
+	statusTxt.Font = Enum.Font.GothamBold
+	statusTxt.TextSize = 10
+	statusTxt.Parent = holder
+
+	holder.MouseButton1Click:Connect(function()
 		state = not state
-		switchBg.BackgroundColor3 = state and Color3.fromRGB(215, 195, 75) or Color3.fromRGB(45, 45, 50)
-		knob.Position = state and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
-		knob.BackgroundColor3 = state and Color3.fromRGB(20, 20, 22) or Color3.fromRGB(190, 190, 195)
+		box.BackgroundColor3 = state and Color3.fromRGB(215, 195, 65) or Color3.fromRGB(38, 38, 42)
+		statusTxt.Text = state and "On" or "Off"
+		statusTxt.TextColor3 = state and Color3.fromRGB(230, 210, 75) or Color3.fromRGB(150, 150, 155)
 		callback(state)
 	end)
 end
 
-local function addActionCard(parent, titleText, descText, btnText, callback)
-	local card = createCard(parent, titleText, descText, 48)
+local function addButtonCard(parent, titleText, descText, btnLabel, callback)
+	local card = createCard(parent, titleText, descText)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(0, 62, 0, 24)
-	btn.Position = UDim2.new(1, -72, 0.5, -12)
-	btn.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-	btn.Text = btnText
+	btn.Size = UDim2.new(0, 56, 0, 22)
+	btn.Position = UDim2.new(1, -64, 0.5, -11)
+	btn.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+	btn.Text = btnLabel
 	btn.TextColor3 = Color3.new(1, 1, 1)
 	btn.Font = Enum.Font.GothamBold
-	btn.TextSize = 11
+	btn.TextSize = 10
 	btn.Parent = card
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
 	btn.MouseButton1Click:Connect(function() callback(btn) end)
 	return btn
 end
 
--- Movement Logic & Cards
-local walkSpeedVal, jumpPowerVal = 16, 50
-local infJump, noclip, flying = false, false, false
-
-local function updateStats()
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum.WalkSpeed = walkSpeedVal
-		hum.UseJumpPower = true
-		hum.JumpPower = jumpPowerVal
-	end
-end
-
-local speedCard, _, speedDesc = createCard(movePage, "WalkSpeed", "Current speed: 16", 48)
-local sDown = Instance.new("TextButton")
-sDown.Size = UDim2.new(0, 28, 0, 24)
-sDown.Position = UDim2.new(1, -68, 0.5, -12)
-sDown.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-sDown.Text = "-10"
-sDown.TextColor3 = Color3.new(1, 1, 1)
-sDown.Font = Enum.Font.GothamBold
-sDown.TextSize = 11
-sDown.Parent = speedCard
-Instance.new("UICorner", sDown).CornerRadius = UDim.new(0, 5)
-
-local sUp = Instance.new("TextButton")
-sUp.Size = UDim2.new(0, 28, 0, 24)
-sUp.Position = UDim2.new(1, -36, 0.5, -12)
-sUp.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-sUp.Text = "+10"
-sUp.TextColor3 = Color3.new(1, 1, 1)
-sUp.Font = Enum.Font.GothamBold
-sUp.TextSize = 11
-sUp.Parent = speedCard
-Instance.new("UICorner", sUp).CornerRadius = UDim.new(0, 5)
-
-sDown.MouseButton1Click:Connect(function()
-	walkSpeedVal = math.max(16, walkSpeedVal - 10)
-	speedDesc.Text = "Current speed: " .. walkSpeedVal
-	updateStats()
-end)
-sUp.MouseButton1Click:Connect(function()
-	walkSpeedVal = walkSpeedVal + 10
-	speedDesc.Text = "Current speed: " .. walkSpeedVal
-	updateStats()
-end)
-
-local jumpCard, _, jumpDesc = createCard(movePage, "JumpPower", "Current jump: 50", 48)
-local jDown = Instance.new("TextButton")
-jDown.Size = UDim2.new(0, 28, 0, 24)
-jDown.Position = UDim2.new(1, -68, 0.5, -12)
-jDown.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-jDown.Text = "-25"
-jDown.TextColor3 = Color3.new(1, 1, 1)
-jDown.Font = Enum.Font.GothamBold
-jDown.TextSize = 11
-jDown.Parent = jumpCard
-Instance.new("UICorner", jDown).CornerRadius = UDim.new(0, 5)
-
-local jUp = Instance.new("TextButton")
-jUp.Size = UDim2.new(0, 28, 0, 24)
-jUp.Position = UDim2.new(1, -36, 0.5, -12)
-jUp.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-jUp.Text = "+25"
-jUp.TextColor3 = Color3.new(1, 1, 1)
-jUp.Font = Enum.Font.GothamBold
-jUp.TextSize = 11
-jUp.Parent = jumpCard
-Instance.new("UICorner", jUp).CornerRadius = UDim.new(0, 5)
-
-jDown.MouseButton1Click:Connect(function()
-	jumpPowerVal = math.max(50, jumpPowerVal - 25)
-	jumpDesc.Text = "Current jump: " .. jumpPowerVal
-	updateStats()
-end)
-jUp.MouseButton1Click:Connect(function()
-	jumpPowerVal = jumpPowerVal + 25
-	jumpDesc.Text = "Current jump: " .. jumpPowerVal
-	updateStats()
-end)
-
+-- MAIN TAB FEATURES
+local flying, noclip, infJump, clickTP = false, false, false, false
 local flyBV, flyBG
-addToggleCard(movePage, "Camera Fly", "Fly toward where your camera aims", function(on)
+
+addCheckboxCard(mainPage, "Camera Fly", "Fly smoothly in the direction you look", function(on)
 	flying = on
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -368,12 +363,23 @@ addToggleCard(movePage, "Camera Fly", "Fly toward where your camera aims", funct
 	end
 end)
 
-addToggleCard(movePage, "Noclip", "Walk straight through walls & objects", function(on)
+addCheckboxCard(mainPage, "Noclip", "Phase through walls, doors, and barriers", function(on)
 	noclip = on
 end)
 
-addToggleCard(movePage, "Infinite Jump", "Jump infinitely while mid-air", function(on)
+addCheckboxCard(mainPage, "Infinite Jump", "Jump repeatedly while airborne", function(on)
 	infJump = on
+end)
+
+addCheckboxCard(mainPage, "Tap / Click Teleport", "Tap anywhere on the map to warp there", function(on)
+	clickTP = on
+end)
+
+mouse.Button1Down:Connect(function()
+	if clickTP and mouse.Target then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0)) end
+	end
 end)
 
 UserInputService.JumpRequest:Connect(function()
@@ -385,8 +391,8 @@ end)
 
 RunService.Stepped:Connect(function()
 	if noclip and player.Character then
-		for _, part in ipairs(player.Character:GetDescendants()) do
-			if part:IsA("BasePart") then part.CanCollide = false end
+		for _, p in ipairs(player.Character:GetDescendants()) do
+			if p:IsA("BasePart") then p.CanCollide = false end
 		end
 	end
 	if flying and flyBV and flyBG then
@@ -394,120 +400,193 @@ RunService.Stepped:Connect(function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		flyBG.CFrame = cam.CFrame
 		if hum and hum.MoveDirection.Magnitude > 0 then
-			flyBV.Velocity = cam.CFrame.LookVector * (walkSpeedVal * 2)
+			flyBV.Velocity = cam.CFrame.LookVector * (hum.WalkSpeed * 2.5)
 		else
 			flyBV.Velocity = Vector3.new(0, 0, 0)
 		end
 	end
 end)
--- Teleport Tab Cards
-local savedCFrame = nil
-local clickTP = false
+-- PLAYER TAB (Speed, Waypoints, Live Player TP + Spectate)
+local walkSpeed = 16
+local speedCard, speedDesc = createCard(playerPage, "WalkSpeed", "Current WalkSpeed: 16")
+local sMinus = Instance.new("TextButton")
+sMinus.Size = UDim2.new(0, 26, 0, 22)
+sMinus.Position = UDim2.new(1, -64, 0.5, -11)
+sMinus.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+sMinus.Text = "-15"
+sMinus.TextColor3 = Color3.new(1, 1, 1)
+sMinus.Font = Enum.Font.GothamBold
+sMinus.TextSize = 10
+sMinus.Parent = speedCard
+Instance.new("UICorner", sMinus).CornerRadius = UDim.new(0, 4)
 
-addActionCard(tpPage, "Save Waypoint", "Bookmark your current coordinates", "Save", function(btn)
+local sPlus = Instance.new("TextButton")
+sPlus.Size = UDim2.new(0, 26, 0, 22)
+sPlus.Position = UDim2.new(1, -34, 0.5, -11)
+sPlus.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+sPlus.Text = "+15"
+sPlus.TextColor3 = Color3.new(1, 1, 1)
+sPlus.Font = Enum.Font.GothamBold
+sPlus.TextSize = 10
+sPlus.Parent = speedCard
+Instance.new("UICorner", sPlus).CornerRadius = UDim.new(0, 4)
+
+sMinus.MouseButton1Click:Connect(function()
+	walkSpeed = math.max(16, walkSpeed - 15)
+	speedDesc.Text = "Current WalkSpeed: " .. walkSpeed
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = walkSpeed end
+end)
+
+sPlus.MouseButton1Click:Connect(function()
+	walkSpeed = walkSpeed + 15
+	speedDesc.Text = "Current WalkSpeed: " .. walkSpeed
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = walkSpeed end
+end)
+
+local savedSpot = nil
+addButtonCard(playerPage, "Save Waypoint", "Bookmark your current coordinates", "Save", function(btn)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if root then
-		savedCFrame = root.CFrame
-		btn.Text = "Saved!"
+		savedSpot = root.CFrame
+		btn.Text = "Saved"
 		task.wait(1)
 		btn.Text = "Save"
 	end
 end)
 
-addActionCard(tpPage, "Teleport to Waypoint", "Warp back to your saved spot", "Warp", function()
+addButtonCard(playerPage, "Load Waypoint", "Teleport back to your saved spot", "Warp", function()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if root and savedCFrame then root.CFrame = savedCFrame end
+	if root and savedSpot then root.CFrame = savedSpot end
 end)
 
-addToggleCard(tpPage, "Tap / Click to TP", "Tap anywhere on the map to teleport", function(on)
-	clickTP = on
+addButtonCard(playerPage, "Reset Camera", "Stop spectating and return view to yourself", "Reset", function()
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then workspace.CurrentCamera.CameraSubject = hum end
 end)
 
-mouse.Button1Down:Connect(function()
-	if clickTP and mouse.Target then
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root then root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0)) end
-	end
-end)
-
-local playerCards = {}
-local function rebuildTPList()
-	for _, c in ipairs(playerCards) do c:Destroy() end
-	table.clear(playerCards)
+local plrCards = {}
+local function refreshPlayers()
+	for _, c in ipairs(plrCards) do c:Destroy() end
+	table.clear(plrCards)
 
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= player then
-			local card = createCard(tpPage, plr.DisplayName, "@" .. plr.Name, 44)
-			local btn = Instance.new("TextButton")
-			btn.Size = UDim2.new(0, 56, 0, 24)
-			btn.Position = UDim2.new(1, -66, 0.5, -12)
-			btn.BackgroundColor3 = Color3.fromRGB(215, 195, 75)
-			btn.Text = "TP"
-			btn.TextColor3 = Color3.fromRGB(20, 20, 22)
-			btn.Font = Enum.Font.GothamBold
-			btn.TextSize = 11
-			btn.Parent = card
-			Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
-			btn.MouseButton1Click:Connect(function()
+			local card = createCard(playerPage, plr.DisplayName, "@" .. plr.Name)
+			local specBtn = Instance.new("TextButton")
+			specBtn.Size = UDim2.new(0, 34, 0, 22)
+			specBtn.Position = UDim2.new(1, -72, 0.5, -11)
+			specBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+			specBtn.Text = "View"
+			specBtn.TextColor3 = Color3.new(1, 1, 1)
+			specBtn.Font = Enum.Font.GothamBold
+			specBtn.TextSize = 9
+			specBtn.Parent = card
+			Instance.new("UICorner", specBtn).CornerRadius = UDim.new(0, 4)
+
+			specBtn.MouseButton1Click:Connect(function()
+				local tHum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+				if tHum then workspace.CurrentCamera.CameraSubject = tHum end
+			end)
+
+			local tpBtn = Instance.new("TextButton")
+			tpBtn.Size = UDim2.new(0, 28, 0, 22)
+			tpBtn.Position = UDim2.new(1, -34, 0.5, -11)
+			tpBtn.BackgroundColor3 = Color3.fromRGB(215, 195, 65)
+			tpBtn.Text = "TP"
+			tpBtn.TextColor3 = Color3.fromRGB(15, 15, 17)
+			tpBtn.Font = Enum.Font.GothamBold
+			tpBtn.TextSize = 10
+			tpBtn.Parent = card
+			Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 4)
+
+			tpBtn.MouseButton1Click:Connect(function()
 				local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 				local tRoot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
 				if myRoot and tRoot then myRoot.CFrame = tRoot.CFrame + Vector3.new(0, 3, 0) end
 			end)
-			table.insert(playerCards, card)
+
+			table.insert(plrCards, card)
 		end
 	end
 end
 
-rebuildTPList()
-Players.PlayerAdded:Connect(rebuildTPList)
-Players.PlayerRemoving:Connect(function() task.wait(0.1) rebuildTPList() end)
+refreshPlayers()
+Players.PlayerAdded:Connect(refreshPlayers)
+Players.PlayerRemoving:Connect(function() task.wait(0.1) refreshPlayers() end)
 
--- Visuals Tab Cards
-local espEnabled = false
-local espHighlights = {}
+-- VISUALS TAB (ESP, Fullbright, Wide FOV)
+local espOn = false
+local highlights = {}
 
 local function clearESP()
-	for _, h in pairs(espHighlights) do if h then h:Destroy() end end
-	table.clear(espHighlights)
+	for _, h in pairs(highlights) do if h then h:Destroy() end end
+	table.clear(highlights)
 end
 
-local function applyESP()
+local function updateESP()
 	clearESP()
-	if not espEnabled then return end
+	if not espOn then return end
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= player and plr.Character then
 			local hl = Instance.new("Highlight")
-			hl.FillColor = Color3.fromRGB(215, 195, 75)
+			hl.FillColor = Color3.fromRGB(215, 195, 65)
 			hl.OutlineColor = Color3.new(1, 1, 1)
 			hl.FillTransparency = 0.5
 			hl.Parent = plr.Character
-			espHighlights[plr] = hl
+			highlights[plr] = hl
 		end
 	end
 end
 
-addToggleCard(visualPage, "Player ESP", "Highlight all players through walls", function(on)
-	espEnabled = on
-	applyESP()
+addCheckboxCard(visualPage, "Player ESP", "Highlight all players through walls", function(on)
+	espOn = on
+	updateESP()
 end)
 
-Players.PlayerAdded:Connect(function(plr)
-	plr.CharacterAdded:Connect(function()
-		task.wait(0.5)
-		if espEnabled then applyESP() end
-	end)
+addCheckboxCard(visualPage, "Fullbright", "Remove shadows, darkness, and fog", function(on)
+	Lighting.Brightness = on and 2 or 1
+	Lighting.ClockTime = on and 14 or Lighting.ClockTime
+	Lighting.FogEnd = on and 100000 or 10000
+	Lighting.GlobalShadows = not on
 end)
 
-addToggleCard(visualPage, "Fullbright", "Remove map darkness and fog", function(on)
-	if on then
-		Lighting.Brightness = 2
-		Lighting.ClockTime = 14
-		Lighting.FogEnd = 100000
-		Lighting.GlobalShadows = false
-	else
-		Lighting.Brightness = 1
-		Lighting.GlobalShadows = true
+addCheckboxCard(visualPage, "Wide FOV (105)", "Expand camera field of view", function(on)
+	workspace.CurrentCamera.FieldOfView = on and 105 or 70
+end)
+
+-- MISC TAB (Anti-AFK, Spin/Fling, Rejoin, Server Hop)
+local antiAfk = false
+player.Idled:Connect(function()
+	if antiAfk then
+		VirtualUser:CaptureController()
+		VirtualUser:ClickButton2(Vector2.new())
 	end
+end)
+
+addCheckboxCard(miscPage, "Anti-AFK", "Prevent automatic 20-minute idle kick", function(on)
+	antiAfk = on
+end)
+
+local spinBAV = nil
+addCheckboxCard(miscPage, "Fast Spin / Fling", "Spin rapidly to launch unanchored players", function(on)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if on and root then
+		spinBAV = Instance.new("BodyAngularVelocity", root)
+		spinBAV.MaxTorque = Vector3.new(0, math.huge, 0)
+		spinBAV.AngularVelocity = Vector3.new(0, 80, 0)
+	else
+		if spinBAV then spinBAV:Destroy() end
+	end
+end)
+
+addButtonCard(miscPage, "Rejoin Server", "Reconnect to your current game session", "Rejoin", function()
+	TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+end)
+
+addButtonCard(miscPage, "Server Hop", "Join a different public server", "Hop", function()
+	TeleportService:Teleport(game.PlaceId, player)
 end)
 
 -- Minimize & Close
@@ -515,15 +594,15 @@ local minimized = false
 minBtn.MouseButton1Click:Connect(function()
 	minimized = not minimized
 	body.Visible = not minimized
-	frame.Size = minimized and UDim2.new(0, 420, 0, 34) or UDim2.new(0, 420, 0, 275)
+	frame.Size = minimized and UDim2.new(0, 410, 0, 38) or UDim2.new(0, 410, 0, 265)
 	minBtn.Text = minimized and "+" or "-"
 end)
 
 closeBtn.MouseButton1Click:Connect(function()
-	flying = false
-	noclip = false
+	flying, noclip = false, false
 	clearESP()
 	if flyBV then flyBV:Destroy() end
 	if flyBG then flyBG:Destroy() end
+	if spinBAV then spinBAV:Destroy() end
 	gui:Destroy()
 end)
