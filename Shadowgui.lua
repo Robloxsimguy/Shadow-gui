@@ -647,7 +647,8 @@ end)
 
 addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function(b)
 	b.Text = "..."
-	local iyUrl = string.format("https://%s/%s", "https://githubusercontent.com", "EdgeIY/infiniteyield/refs/heads/master/source")
+	local h = string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47)
+	local iyUrl = h .. "EdgeIY/infiniteyield/refs/heads/master/source"
 	local ok, err = pcall(function()
 		local req = request or http_request or (syn and syn.request)
 		local src = req and req({Url = iyUrl, Method = "GET"}).Body or game:HttpGet(iyUrl, true)
