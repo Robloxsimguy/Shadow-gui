@@ -363,7 +363,8 @@ addToggle(visPage, "Wide FOV (110)", "Expand camera field of view", function(on)
 end)
 
 -- Extras Tab
-local afk, spinBAV, dropkicking = false, nil, false
+local afk, spinBAV, dropkickOn = false, nil, false
+local dkConn, dkTrack
 player.Idled:Connect(function() if afk then VirtualUser:CaptureController(); VirtualUser:ClickButton2(Vector2.zero) end end)
 addToggle(funPage, "Anti-AFK", "Prevent 20-minute idle disconnect", function(on) afk = on end)
 
@@ -378,60 +379,40 @@ addToggle(funPage, "Fling Spin", "Spin rapidly to launch players", function(on)
 	end
 end)
 
-addBtn(funPage, "Dropkick Fling", "Classic NDS horizontal dropkick fling", "Kick", function()
-	if dropkicking then return end
-	local char = player.Character
-	local r = char and char:FindFirstChild("HumanoidRootPart")
-	local h = char and char:FindFirstChildOfClass("Humanoid")
-	if not (r and h) then return end
+addToggle(funPage, "Dropkick Fling", "Jump/walk into players to dropkick fling", function(on)
+	dropkickOn = on
+	if dkConn then dkConn:Disconnect(); dkConn = nil end
+	if dkTrack then dkTrack:Stop(); dkTrack = nil end
 
-	dropkicking = true
-	local oldCF = r.CFrame
-	local look = Vector3.new(r.CFrame.LookVector.X, 0, r.CFrame.LookVector.Z).Unit
-
-	local anim = Instance.new("Animation")
-	anim.AnimationId = (h.RigType == Enum.HumanoidRigType.R6) and "rbxassetid://180436334" or "rbxassetid://507765644"
-	local ok, track = pcall(function() return h:LoadAnimation(anim) end)
-	if ok and track then
-		track.Priority = Enum.AnimationPriority.Action
-		track:Play()
-	end
-
-	h.PlatformStand = true
-
-	local startTime = tick()
-	local hbConn
-	hbConn = RunService.Heartbeat:Connect(function()
-		if not (r and r.Parent and h and h.Parent) or (tick() - startTime > 0.7) then
-			if hbConn then hbConn:Disconnect() end
-			return
+	if on then
+		local char = player.Character
+		local h = char and char:FindFirstChildOfClass("Humanoid")
+		if h then
+			local anim = Instance.new("Animation")
+			anim.AnimationId = (h.RigType == Enum.HumanoidRigType.R6) and "rbxassetid://180436334" or "rbxassetid://507765644"
+			local ok, tr = pcall(function() return h:LoadAnimation(anim) end)
+			if ok and tr then
+				dkTrack = tr
+				dkTrack.Looped = true
+				dkTrack.Priority = Enum.AnimationPriority.Action
+				dkTrack:Play()
+			end
 		end
 
-		local progress = (tick() - startTime) / 0.7
-		local movePos = oldCF.Position + (look * (progress * 38)) + Vector3.new(0, math.sin(progress * math.pi) * 2.5, 0)
-		r.CFrame = CFrame.new(movePos, movePos + look) * CFrame.Angles(math.rad(85), 0, 0)
-
-		local vel = r.Velocity
-		r.Velocity = (vel * 10000) + Vector3.new(0, 10000, 0)
-		RunService.RenderStepped:Wait()
-		if r and r.Parent then
-			r.Velocity = vel
-		end
-	end)
-
-	task.wait(0.72)
-	if hbConn then hbConn:Disconnect() end
-	if ok and track then track:Stop() end
-	if r and r.Parent then
-		r.Velocity = Vector3.zero
-		r.RotVelocity = Vector3.zero
-		r.CFrame = CFrame.new(r.Position + Vector3.new(0, 1, 0), r.Position + Vector3.new(0, 1, 0) + look)
+		dkConn = RunService.Heartbeat:Connect(function()
+			if not dropkickOn then return end
+			local c = player.Character
+			local r = c and c:FindFirstChild("HumanoidRootPart")
+			if r then
+				local vel = r.Velocity
+				r.Velocity = (vel * 10000) + Vector3.new(0, 10000, 0)
+				RunService.RenderStepped:Wait()
+				if r and r.Parent then
+					r.Velocity = vel
+				end
+			end
+		end)
 	end
-	if h and h.Parent then
-		h.PlatformStand = false
-		h:ChangeState(Enum.HumanoidStateType.GettingUp)
-	end
-	dropkicking = false
 end)
 
 addBtn(funPage, "Sit Character", "Force your character to sit", "Sit", function()
@@ -457,7 +438,9 @@ openPill.MouseButton1Click:Connect(function()
 	frame.Visible = true
 end)
 closeBtn.MouseButton1Click:Connect(function()
-	flying, noclip = false, false
+	flying, noclip, dropkickOn = false, false, false
+	if dkConn then dkConn:Disconnect() end
+	if dkTrack then dkTrack:Stop() end
 	workspace.Gravity = 196.2
 	for _, h in pairs(hls) do if h then h:Destroy() end end
 	if flyBV then flyBV:Destroy() end; if flyBG then flyBG:Destroy() end
