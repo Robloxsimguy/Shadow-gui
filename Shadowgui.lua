@@ -645,8 +645,14 @@ addToggle(funPage, "Fling Spin", "Spin rapidly to launch players", function(on)
 	end
 end)
 
-addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function()
-	loadstring(game:HttpGet("https://githubusercontent.com"))()
+addBtn(funPage, "Load Infinite Yield", "Execute Infinite Yield admin commands", "Load", function(b)
+	b.Text = "..."
+	local ok = pcall(function()
+		loadstring(game:HttpGet("https://githubusercontent.com", true))()
+	end)
+	b.Text = ok and "Loaded" or "Error"
+	task.wait(1.2)
+	b.Text = "Load"
 end)
 
 addBtn(funPage, "Sit Character", "Force your character to sit", "Sit", function()
