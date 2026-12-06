@@ -378,7 +378,7 @@ addToggle(funPage, "Fling Spin", "Spin rapidly to launch players", function(on)
 	end
 end)
 
-addBtn(funPage, "Dropkick Fling", "Launch forward horizontally to fling", "Kick", function()
+addBtn(funPage, "Dropkick Fling", "Classic NDS horizontal dropkick fling", "Kick", function()
 	if dropkicking then return end
 	local char = player.Character
 	local r = char and char:FindFirstChild("HumanoidRootPart")
@@ -386,26 +386,46 @@ addBtn(funPage, "Dropkick Fling", "Launch forward horizontally to fling", "Kick"
 	if not (r and h) then return end
 
 	dropkicking = true
+	local oldCF = r.CFrame
+	local look = Vector3.new(r.CFrame.LookVector.X, 0, r.CFrame.LookVector.Z).Unit
+
+	local anim = Instance.new("Animation")
+	anim.AnimationId = (h.RigType == Enum.HumanoidRigType.R6) and "rbxassetid://180436334" or "rbxassetid://507765644"
+	local ok, track = pcall(function() return h:LoadAnimation(anim) end)
+	if ok and track then
+		track.Priority = Enum.AnimationPriority.Action
+		track:Play()
+	end
+
 	h.PlatformStand = true
 
-	local look = r.CFrame.LookVector
-	r.CFrame = CFrame.new(r.Position + Vector3.new(0, 1.5, 0), r.Position + Vector3.new(0, 1.5, 0) + look) * CFrame.Angles(math.rad(80), 0, 0)
+	local startTime = tick()
+	local hbConn
+	hbConn = RunService.Heartbeat:Connect(function()
+		if not (r and r.Parent and h and h.Parent) or (tick() - startTime > 0.7) then
+			if hbConn then hbConn:Disconnect() end
+			return
+		end
 
-	local bv = Instance.new("BodyVelocity", r)
-	bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-	bv.Velocity = (look * 130) + Vector3.new(0, 18, 0)
+		local progress = (tick() - startTime) / 0.7
+		local movePos = oldCF.Position + (look * (progress * 38)) + Vector3.new(0, math.sin(progress * math.pi) * 2.5, 0)
+		r.CFrame = CFrame.new(movePos, movePos + look) * CFrame.Angles(math.rad(85), 0, 0)
 
-	local bav = Instance.new("BodyAngularVelocity", r)
-	bav.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
-	bav.AngularVelocity = Vector3.new(0, 99999, 0)
+		local vel = r.Velocity
+		r.Velocity = (vel * 10000) + Vector3.new(0, 10000, 0)
+		RunService.RenderStepped:Wait()
+		if r and r.Parent then
+			r.Velocity = vel
+		end
+	end)
 
-	task.wait(0.65)
-	if bv then bv:Destroy() end
-	if bav then bav:Destroy() end
+	task.wait(0.72)
+	if hbConn then hbConn:Disconnect() end
+	if ok and track then track:Stop() end
 	if r and r.Parent then
-		r.AssemblyLinearVelocity = Vector3.zero
-		r.AssemblyAngularVelocity = Vector3.zero
-		r.CFrame = CFrame.new(r.Position, r.Position + Vector3.new(look.X, 0, look.Z))
+		r.Velocity = Vector3.zero
+		r.RotVelocity = Vector3.zero
+		r.CFrame = CFrame.new(r.Position + Vector3.new(0, 1, 0), r.Position + Vector3.new(0, 1, 0) + look)
 	end
 	if h and h.Parent then
 		h.PlatformStand = false
